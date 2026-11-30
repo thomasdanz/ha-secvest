@@ -5,6 +5,7 @@ import json
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.repairs import repairs_flow_manager
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     CONF_PASSWORD,
@@ -82,6 +83,23 @@ def _web(entry: MockConfigEntry) -> WebCoordinator:
 
 async def _setup_web(setup: Setup, **options: Any) -> MockConfigEntry:
     return await setup(**{CONF_WEB_INTERFACE: True, **options})
+
+
+async def _start_repair(hass: HomeAssistant, issue_id: str) -> Any:
+    # through Home Assistant's repairs flow manager, as the UI does: it
+    # creates the integration's fix flow and gives it the issue id
+    assert await async_setup_component(hass, "repairs", {})
+    manager = repairs_flow_manager(hass)
+    assert manager is not None
+    return await manager.async_init(DOMAIN, data={"issue_id": issue_id})
+
+
+async def _confirm_repair(hass: HomeAssistant, flow_id: str) -> Any:
+    manager = repairs_flow_manager(hass)
+    assert manager is not None
+    result = await manager.async_configure(flow_id, {})
+    await hass.async_block_till_done()
+    return result
 
 
 def _web_requests(fake_panel: FakePanel) -> list[tuple[str, str]]:
@@ -201,13 +219,9 @@ async def test_failed_login(
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
 
     # confirming in the repair issue allows one more login
-    flow = await async_create_fix_flow(hass, issue_id, issue.data)
-    assert isinstance(flow, WebLoginRepairFlow)
-    flow.hass = hass
-    flow.issue_id = issue_id
-    result = await flow.async_step_init()
+    result = await _start_repair(hass, issue_id)
     assert result["type"] is FlowResultType.FORM
-    result = await flow.async_step_confirm({})
+    result = await _confirm_repair(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.data[CONF_WEB_LOGIN_FAILED] is False
@@ -475,9 +489,17 @@ async def test_confirming_for_a_removed_entry(hass: HomeAssistant) -> None:
     """Confirming after the entry was removed changes nothing."""
     flow = await async_create_fix_flow(hass, "web_x_login_failed", {"entry_id": "x"})
     assert isinstance(flow, WebLoginRepairFlow)
-    flow.hass = hass
-    flow.issue_id = "web_x_login_failed"
-    result = await flow.async_step_confirm({})
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        "web_x_login_failed",
+        is_fixable=True,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key="web_login_failed",
+        data={"entry_id": "x"},
+    )
+    result = await _start_repair(hass, "web_x_login_failed")
+    result = await _confirm_repair(hass, result["flow_id"])
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
