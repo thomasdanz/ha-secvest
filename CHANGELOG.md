@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- The integration has a category for the Marketplace: alarm systems, under security & safety (#235).
+
 ### Changed
 
 - The integration no longer uses what Home Assistant 2026.12 deprecates and 2027.12 removes, so its deprecation warnings in the log are gone; tests now fail on such uses (#231).

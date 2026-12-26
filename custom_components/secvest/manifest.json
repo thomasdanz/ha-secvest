@@ -1,6 +1,9 @@
 {
   "domain": "secvest",
   "name": "ABUS Secvest",
+  "categories": [
+    "security_safety.alarm_systems"
+  ],
   "codeowners": [
     "@thomasdanz"
   ],
