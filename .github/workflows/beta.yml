@@ -2,7 +2,9 @@
 #
 # Uses the newest pytest-homeassistant including pre-releases, which pins the
 # current beta while one is out (the last week of each month) and the latest
-# release otherwise. A failure opens an issue but doesn't block anything.
+# release otherwise. Its bluetooth extra pins the packages its fixtures patch;
+# without it, the newest ones are installed and may not fit (#229). A failure
+# opens an issue but doesn't block anything.
 name: Home Assistant beta
 
 on:
@@ -21,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - run: uv sync --locked
-      - run: uv pip install --upgrade --prerelease allow pytest-homeassistant
+      - run: uv pip install --upgrade --prerelease allow "pytest-homeassistant[bluetooth]"
       - run: uv run --no-sync python -c "from homeassistant.const import __version__; print(__version__)"
       - run: uv run --no-sync pytest
 

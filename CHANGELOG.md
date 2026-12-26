@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Changed
 
 - Tests: the web login's repair issue is confirmed through Home Assistant's repairs flow manager, as in the UI; Home Assistant 2026.12 refuses a repair flow whose issue id is set directly, which made the weekly test against the beta fail (#224).
+- Tests: `pytest-homeassistant` is installed with its `bluetooth` extra, which pins the Bluetooth packages its fixtures patch; without it, the weekly test against the beta got a newer, incompatible `habluetooth` and failed (#229).
 
 ## [1.1.2] - 2026-11-05
 
