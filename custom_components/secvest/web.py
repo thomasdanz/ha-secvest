@@ -14,13 +14,12 @@ from datetime import datetime, timedelta
 import logging
 import time
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.event import async_call_later
-from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -294,13 +293,14 @@ class WebCoordinator(DataUpdateCoordinator[WebState | None]):
         raises a repair issue that can be ignored; nothing else changes.
         """
         # a value the page didn't show keeps what the device has
-        if self.panel.panel_device_id and (info.firmware or info.serial_number):
+        shown: dict[str, Any] = {}
+        if info.firmware is not None:
+            shown["sw_version"] = info.firmware
+        if info.serial_number is not None:
+            shown["serial_number"] = info.serial_number
+        if self.panel.panel_device_id and shown:
             dr.async_get(self.hass).async_update_device(
-                self.panel.panel_device_id,
-                sw_version=UNDEFINED if info.firmware is None else info.firmware,
-                serial_number=(
-                    UNDEFINED if info.serial_number is None else info.serial_number
-                ),
+                self.panel.panel_device_id, **shown
             )
         issue_id = _firmware_issue_id(self.config_entry.entry_id)
         if info.firmware is None or info.firmware == TESTED_FIRMWARE:

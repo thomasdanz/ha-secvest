@@ -35,7 +35,7 @@ from .const import (
     SUBENTRY_CODE,
 )
 from .coordinator import SecvestCoordinator, clear_issues, forget_rounds
-from .entity import panel_device_info
+from .entity import panel_device_fields
 from .groups import reload_snapshot, zone_groups
 from .log import log_store
 from .schema import vol
@@ -107,7 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SecvestConfigEntry) -> b
             raise
     # registered first, so that the zone devices can refer to it
     panel = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **panel_device_info(entry)
+        config_entry_id=entry.entry_id, **panel_device_fields(entry)
     )
     coordinator.panel_device_id = panel.id
     entry.runtime_data = coordinator
@@ -296,9 +296,7 @@ def _remove_orphaned_devices(
     registry = dr.async_get(hass)
     for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
         if not device.identifiers & wanted:
-            registry.async_update_device(
-                device.id, remove_config_entry_id=entry.entry_id
-            )
+            registry.async_remove_device(device.id)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: SecvestConfigEntry) -> None:

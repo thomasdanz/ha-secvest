@@ -23,19 +23,24 @@ from .web import WebCoordinator
 from .webui.models import WebZoneStatus
 
 
-def panel_device_info(entry: ConfigEntry) -> DeviceInfo:
-    """Return the panel device of a config entry.
+def panel_device_fields(entry: ConfigEntry) -> dict[str, Any]:
+    """Return the panel device of a config entry, as the registry takes it.
 
     The API reports no serial number or model, so the entry identifies the
     panel. Its name is the installation's, as read at setup (the entry's
     title) or later on request in the options (#137).
     """
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        manufacturer=MANUFACTURER,
-        model=PANEL_MODEL,
-        name=entry.data.get(CONF_INSTALLATION_NAME) or entry.title,
-    )
+    return {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "manufacturer": MANUFACTURER,
+        "model": PANEL_MODEL,
+        "name": entry.data.get(CONF_INSTALLATION_NAME) or entry.title,
+    }
+
+
+def panel_device_info(entry: ConfigEntry) -> DeviceInfo:
+    """Return the panel device of a config entry, for its entities."""
+    return DeviceInfo(**panel_device_fields(entry))
 
 
 class SecvestEntity(CoordinatorEntity[SecvestCoordinator]):
@@ -174,7 +179,14 @@ def group_entity_id(
 def group_device_info(coordinator: SecvestCoordinator, group: ZoneGroup) -> DeviceInfo:
     """Return the group's device, linked to the panel."""
     entry = coordinator.config_entry
-    info = DeviceInfo(
+    # used only when the device is created; afterwards the device page (or
+    # reconfiguring the group) decides
+    area = (
+        ar.async_get(coordinator.hass).async_get_area(group.area_id)
+        if group.area_id
+        else None
+    )
+    return DeviceInfo(
         identifiers={(DOMAIN, f"{entry.entry_id}_group_{group.subentry_id}")},
         # its detectors are ABUS's; an empty manufacturer shows as unknown
         manufacturer=MANUFACTURER,
@@ -182,14 +194,8 @@ def group_device_info(coordinator: SecvestCoordinator, group: ZoneGroup) -> Devi
         translation_key="zone_group",
         translation_placeholders={"name": group.name},
         via_device_id=coordinator.panel_device_id,
+        suggested_area=area.name if area else None,
     )
-    # used only when the device is created; afterwards the device page (or
-    # reconfiguring the group) decides
-    if group.area_id and (
-        area := ar.async_get(coordinator.hass).async_get_area(group.area_id)
-    ):
-        info["suggested_area"] = area.name
-    return info
 
 
 class SecvestGroupEntity(SecvestEntity):

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, TypedDict, Unpack
 from urllib.parse import urlsplit
 
 from homeassistant.config_entries import (
@@ -22,7 +22,6 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-from homeassistant.helpers.typing import UNDEFINED, UndefinedType
 from homeassistant.loader import async_get_integration
 
 from .api.client import Client
@@ -148,6 +147,13 @@ def _web_login_failed(stored: Mapping[str, Any], new: Mapping[str, Any]) -> bool
         for key in (CONF_USER_CODE, CONF_PASSWORD)
     )
     return bool(stored.get(CONF_WEB_LOGIN_FAILED)) and not changed
+
+
+class _UpdateResult(TypedDict, total=False):
+    """What a flow may set besides the entry's data."""
+
+    reason: str
+    unique_id: str
 
 
 class SecvestConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -524,23 +530,17 @@ class SecvestConfigFlow(ConfigFlow, domain=DOMAIN):
         self,
         entry: ConfigEntry,
         updates: Mapping[str, Any],
-        *,
-        reason: str | UndefinedType = UNDEFINED,
-        unique_id: str | UndefinedType = UNDEFINED,
+        **result: Unpack[_UpdateResult],
     ) -> ConfigFlowResult:
         """Store the updates; the entry reloads with a new transport."""
         if entry.update_listeners:
             # loaded: its update listener reloads, as Home Assistant expects,
             # since the flags, the address, the credentials and the
             # certificate check are part of what it compares
-            return self.async_update_and_abort(
-                entry, data_updates=updates, reason=reason, unique_id=unique_id
-            )
+            return self.async_update_and_abort(entry, data_updates=updates, **result)
         # not loaded (e.g. a 401 at setup, or after a restart): nothing else
         # would reload it
-        return self.async_update_reload_and_abort(
-            entry, data_updates=updates, reason=reason, unique_id=unique_id
-        )
+        return self.async_update_reload_and_abort(entry, data_updates=updates, **result)
 
     async def _probe(
         self, url: str, entry: ConfigEntry | None = None
