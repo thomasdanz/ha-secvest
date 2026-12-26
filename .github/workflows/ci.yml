@@ -50,12 +50,12 @@ jobs:
       matrix:
         include:
           # current release: pytest-homeassistant as pinned in pyproject.toml
-          - home-assistant: "2026.11"
+          - home-assistant: "2026.12"
             test-package: locked
             coverage: true
           # previous release
-          - home-assistant: "2026.10"
-            test-package: pytest-homeassistant-custom-component==0.13.375
+          - home-assistant: "2026.11"
+            test-package: pytest-homeassistant[bluetooth]==2026.11.3
           # the minimum in hacs.json: DeviceInfo's via_device_id needs 2026.8
           - home-assistant: "2026.8.0 (minimum)"
             test-package: pytest-homeassistant-custom-component==0.13.354
