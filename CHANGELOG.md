@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-26
+
 ### Added
 
 - The integration has a category for the Marketplace: alarm systems, under security & safety (#235).
@@ -332,7 +334,8 @@ First version, read-only: the state of partitions, zones and faults.
 - README for v0.1: supported versions, safety notes, installation, connection, how it works and limitations (#49).
 - Tests: English and German texts are complete and use the glossary terms (#42); credentials never appear in logs or entity states, also across a 401 and the reauthentication (#50).
 
-[Unreleased]: https://github.com/thomasdanz/ha-secvest/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/thomasdanz/ha-secvest/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/thomasdanz/ha-secvest/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/thomasdanz/ha-secvest/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/thomasdanz/ha-secvest/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/thomasdanz/ha-secvest/compare/v1.0.0...v1.1.0
