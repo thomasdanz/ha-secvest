@@ -35,6 +35,20 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Let Home Assistant load the integration from custom_components."""
 
 
+@pytest.fixture(autouse=True)
+def no_deprecated_calls(caplog: pytest.LogCaptureFixture) -> Iterator[None]:
+    """Fail when Home Assistant reports a deprecated call by the integration."""
+    yield
+    reports = [
+        record.getMessage()
+        for when in ("setup", "call")
+        for record in caplog.get_records(when)
+        if record.name == "homeassistant.helpers.frame"
+        and f"custom integration '{DOMAIN}'" in record.getMessage()
+    ]
+    assert not reports
+
+
 def make_certificate(directory: Path) -> tuple[Path, Path]:
     """Create a self-signed certificate like the panel's, in the directory."""
     key = ec.generate_private_key(ec.SECP256R1())

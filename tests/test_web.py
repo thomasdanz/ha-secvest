@@ -91,7 +91,10 @@ async def _start_repair(hass: HomeAssistant, issue_id: str) -> Any:
     assert await async_setup_component(hass, "repairs", {})
     manager = repairs_flow_manager(hass)
     assert manager is not None
-    return await manager.async_init(DOMAIN, data={"issue_id": issue_id})
+    # before Home Assistant 2026.11 the manager takes the issue id from the data
+    return await manager.async_init(
+        DOMAIN, context={"issue_id": issue_id}, data={"issue_id": issue_id}
+    )
 
 
 async def _confirm_repair(hass: HomeAssistant, flow_id: str) -> Any:
